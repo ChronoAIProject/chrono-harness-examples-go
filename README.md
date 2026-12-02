@@ -15,13 +15,13 @@ mise run harness-setup
 mise run harness-check
 ```
 
-`harness-setup` 先通过 Copier 渲染的 `.chrono-harness/install-tools.sh` 和两份 mise 配方校验安装 21 个默认组件，再运行本仓 `all` bootstrap profile。组件版本与平台摘要由 mise 配方固定。仓库答案由 Copier 9.19.1 从 `chrono-harness/chrono-harness-copier@584769f3403d332c9c3851380082ad36b5ba70a2` 生成，详见 `.chrono-harness/template-answers.yml`。
+`harness-setup` 先通过 Copier 渲染的 `.chrono-harness/install-tools.sh` 和两份 mise 配方校验安装 21 个默认组件，再运行本仓 `all` bootstrap profile。组件版本与平台摘要由 mise 配方固定。仓库答案由 Copier 9.19.1 从 `chrono-harness/chrono-harness-copier@6966bbf6ccb123c352cebab6dca13d61f0611b9b` 生成，详见 `.chrono-harness/template-answers.yml`。
 
 `harness-check` 直接转发本仓的 `.chrono-harness/bin/chrono-harness check`。CI 通过该二进制的单元和汇总参数按需安装并执行现有检查。组件的 mise 安装与 scoped 检查的预构建发行各有固定版本，后者的机器入口仍由两套平台政策选择。
 
 Copier 的 `generate_check` 设为 false，由 `.github/workflows/chrono-ci.yml` 提供 `chrono / collection`。通用 scaffold 的单作业检查会与目前的 `rates`、`harness` 和汇总绑定冲突。宿主的指令 manifest 由本仓的 `chrono-instructions generate` 消费，安装任务沿用这个所有权，避开会拒绝本地 manifest 的 `sync-rules`。此样例继续由现有工作流提供验证，Copier 答案关闭了额外的 Dependabot 和路线图自动化。
 
-FILEMAP 将安装器和两份可执行 mise 配方登记为安装实现。安装器读取版本、平台、URL、摘要和已有工具选择，运行 mise 并验证执行物。动态选版写入 `.chrono-harness/state/tool-selection/versions.toml`，由选版配方读取。其生成准入逻辑归 Copier 的 `verification/install_target.rs` 整 crate 证明和 `tests/check.sh`，范围是组件选择、平台和路径观察、摘要比较及发布选择判据。本仓通过实际安装和 scoped 检查验收接入，Go、Python、宿主转发及 workflow 的验证归本仓的原生测试与生成器。[固定 Copier 实施合同](https://github.com/chrono-harness/chrono-harness-copier/blob/584769f3403d332c9c3851380082ad36b5ba70a2/docs/template-implementation.md)
+FILEMAP 将安装器和两份可执行 mise 配方登记为安装实现。安装器读取版本、平台、URL、摘要和已有工具选择，运行 mise 并验证执行物。动态选版写入 `.chrono-harness/state/tool-selection/versions.toml`，由选版配方读取。其生成准入逻辑归 Copier 的 `verification/install_target.rs` 整 crate 证明和 `tests/check.sh`，范围是组件选择、平台和路径观察、摘要比较及发布选择判据。本仓通过实际安装和 scoped 检查验收接入，Go、Python、宿主转发及 workflow 的验证归本仓的原生测试与生成器。[固定 Copier 实施合同](https://github.com/chrono-harness/chrono-harness-copier/blob/6966bbf6ccb123c352cebab6dca13d61f0611b9b/docs/template-implementation.md)
 
 Copier 的 `pr.json` 为选装的 `chrono-pr` 指定 `dev` 与 `chrono / collection`。会创建 `.chrono-harness/pr-reminders.sqlite3` 的 PR 操作应在独立检出运行，原生检查会拒绝产物目录之外的未跟踪输入。
 
